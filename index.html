@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кредитный калькулятор</title>
+    <style>
+      body {
+        background-color: #f5f7fa;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        padding: 20px;
+        margin: 0;
+      }
+      .card {
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+      }
+      h2, h3 {
+        margin-top: 0;
+        color: #222;
+      }
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .section-header h3 {
+        margin: 0;
+      }
+      label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: #333;
+      }
+      input[type="text"],
+      input[type="number"],
+      select {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 16px;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        font-size: 16px;
+        box-sizing: border-box;
+        background: #fff;
+      }
+      .row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .term-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .term-header label {
+        margin-bottom: 0;
+      }
+      .unit-toggle {
+        display: inline-flex;
+        background: #f0f2f7;
+        border-radius: 10px;
+        padding: 2px;
+      }
+      .unit-toggle button {
+        width: auto;
+        padding: 4px 10px;
+        font-size: 13px;
+        font-weight: 600;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #555;
+        cursor: pointer;
+      }
+      .unit-toggle button.active {
+        background: #ffffff;
+        color: #4a6ee0;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+      .stepper {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .stepper input[type="number"] {
+        margin-bottom: 0;
+        text-align: center;
+      }
+      .stepper-btn {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        background: #f8f9fc;
+        color: #4a6ee0;
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+      }
+      .stepper-btn:active {
+        background: #e8ecf5;
+      }
+      .radio-group {
+        margin: 12px 0 16px;
+      }
+      .radio-group label {
+        display: inline-flex;
+        align-items: center;
+        vertical-align: middle;
+        font-weight: normal;
+        margin-bottom: 8px;
+        margin-right: 15px;
+        cursor: pointer;
+      }
+      .radio-group input[type="radio"] {
+        margin: 0 8px 0 0;
+        vertical-align: middle;
+      }
+      .extra-box {
+        background: #f8f9fc;
+        border: 1px solid #e8ecf5;
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 16px;
+      }
+      .extra-box input,
+      .extra-box select {
+        margin-bottom: 10px;
+      }
+      .extra-box .row-2 > div > :last-child {
+        margin-bottom: 0;
+      }
+      button.primary-btn {
+        width: 100%;
+        background-color: #4a6ee0;
+        color: white;
+        border: none;
+        padding: 15px;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      button.ghost-btn {
+        background: #f3f5fa;
+        color: #4a6ee0;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .result-value {
+        font-size: 24px;
+        font-weight: bold;
+        color: #333;
+        margin: 5px 0;
+      }
+      .meta-note {
+        font-size: 13px;
+        color: #556070;
+        margin-top: 8px;
+      }
+      .table-container {
+        max-height: 300px;
+        overflow-y: auto;
+        overflow-x: auto;
+        border: 1px solid #f0f0f0;
+        border-radius: 12px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th, td {
+        padding: 10px;
+        text-align: right;
+        border-bottom: 1px solid #eee;
+        white-space: nowrap;
+      }
+      th:first-child, td:first-child {
+        text-align: center;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background-color: #f8f9fc;
+        color: #555;
+        font-weight: 600;
+        z-index: 1;
+        box-shadow: 0 1px 0 #e0e0e0;
+      }
+      .history-item {
+        background: #f9f9f9;
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background 0.2s;
+      }
+      .history-item:hover {
+        background: #eef2ff;
+      }
+    </style>
+</head>
+<body>
+    <div style="max-width: 600px; margin: 0 auto;">
+        <div class="card">
+            <h2>Кредит</h2>
+            <label for="amount">Сумма (₽)</label>
+            <input type="text" inputmode="numeric" id="amount" value="1 000 000">
+
+            <div class="term-header">
+                <label for="term" id="term-label">Срок (лет)</label>
+                <div class="unit-toggle" role="group" aria-label="Единица срока">
+                    <button type="button" id="unit-years" class="active" onclick="setTermUnit('years')">Лет</button>
+                    <button type="button" id="unit-months" onclick="setTermUnit('months')">Мес.</button>
+                </div>
+            </div>
+            <div class="stepper">
+                <button type="button" class="stepper-btn" onclick="stepTerm(-1)" aria-label="Уменьшить срок">−</button>
+                <input type="number" id="term" min="1" value="5">
+                <button type="button" class="stepper-btn" onclick="stepTerm(1)" aria-label="Увеличить срок">+</button>
+            </div>
+
+            <label for="rate">Ставка (%)</label>
+            <input type="number" step="0.1" id="rate" value="9.9">
+
+            <div class="radio-group">
+                <p style="margin: 0 0 8px 0; font-weight: 500;">Тип платежа:</p>
+                <label>
+                    <input type="radio" name="type" id="annuity" checked> Аннуитетный
+                </label>
+                <label>
+                    <input type="radio" name="type" id="diff"> Дифференцированный
+                </label>
+            </div>
+
+            <div class="extra-box">
+                <label for="extra-amount">Разовое досрочное погашение (₽)</label>
+                <input type="text" inputmode="numeric" id="extra-amount" value="0">
+                <div class="row-2">
+                    <div>
+                        <label for="extra-month">На каком месяце</label>
+                        <input type="number" id="extra-month" min="1" value="6">
+                    </div>
+                    <div>
+                        <label for="extra-mode">Что уменьшаем</label>
+                        <select id="extra-mode">
+                            <option value="term">Срок кредита</option>
+                            <option value="payment">Ежемесячный платёж</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="primary-btn" onclick="calculate(true)">Рассчитать</button>
+        </div>
+
+        <div id="results" class="card" style="display: none;"></div>
+
+        <div id="history-section" class="card" style="display: none;">
+            <div class="section-header">
+                <h3>История расчетов</h3>
+                <button type="button" class="ghost-btn" onclick="clearHistory()">Очистить</button>
+            </div>
+            <div id="history-list"></div>
+        </div>
+
+        <div id="schedule-section" class="card" style="display: none;">
+            <h3>График платежей</h3>
+            <div class="table-container">
+                <table id="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Остаток</th>
+                            <th>Плата</th>
+                            <th>Проценты</th>
+                            <th>Итого</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const HISTORY_KEY = 'credit_calc_history_v4';
+    let history = loadHistory();
+    let termUnit = 'years';
+
+    const amountInput = document.getElementById('amount');
+    const extraInput = document.getElementById('extra-amount');
+
+    function loadHistory() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            return Array.isArray(parsed) ? parsed.slice(0, 5) : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function parseAmount(value) {
+        const digits = String(value).replace(/\D/g, '');
+        return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function formatGrouped(num) {
+        return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function bindGroupedInput(input) {
+        input.addEventListener('input', () => {
+            const raw = parseAmount(input.value);
+            input.value = raw ? formatGrouped(raw) : '';
+            calculate(false);
+        });
+    }
+
+    bindGroupedInput(amountInput);
+    bindGroupedInput(extraInput);
+
+    ['term', 'rate', 'extra-month', 'extra-mode', 'annuity', 'diff'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => calculate(false));
+    });
+
+    function stepTerm(delta) {
+        const termInput = document.getElementById('term');
+        const current = parseFloat(termInput.value) || 0;
+        const next = Math.max(1, Math.round(current) + delta);
+        termInput.value = next;
+        calculate(false);
+    }
+
+    function setTermUnit(unit) {
+        if (termUnit === unit) return;
+        const termInput = document.getElementById('term');
+        const currentVal = parseFloat(termInput.value);
+
+        if (!Number.isNaN(currentVal) && currentVal > 0) {
+            termInput.value = unit === 'months'
+                ? Math.round(currentVal * 12)
+                : Math.max(1, Math.round((currentVal / 12) * 10) / 10);
+        }
+
+        termUnit = unit;
+        document.getElementById('unit-years').classList.toggle('active', unit === 'years');
+        document.getElementById('unit-months').classList.toggle('active', unit === 'months');
+        document.getElementById('term-label').textContent = unit === 'years' ? 'Срок (лет)' : 'Срок (мес.)';
+        calculate(false);
+    }
+
+    function annuityPayment(debt, monthlyRate, remainingMonths) {
+        if (remainingMonths <= 0) return 0;
+        if (monthlyRate === 0) return debt / remainingMonths;
+        const factor = Math.pow(1 + monthlyRate, remainingMonths);
+        return debt * (monthlyRate * factor) / (factor - 1);
+    }
+
+    function calculate(recordHistory = true) {
+        const amount = parseAmount(amountInput.value);
+        const rawTerm = parseFloat(document.getElementById('term').value);
+        const annualRate = parseFloat(document.getElementById('rate').value) / 100;
+        const isAnnuity = document.getElementById('annuity').checked;
+        const extraAmount = parseAmount(extraInput.value);
+        const extraMonth = Math.max(1, parseInt(document.getElementById('extra-month').value, 10) || 1);
+        const extraMode = document.getElementById('extra-mode').value;
+
+        if (!amount || !rawTerm || Number.isNaN(annualRate)) return;
+
+        const months = termUnit === 'years' ? Math.round(rawTerm * 12) : Math.round(rawTerm);
+        const monthlyRate = annualRate / 12;
+
+        let totalPayment = 0;
+        let remainingDebt = amount;
+        let scheduleRows = '';
+        let activeMonthlyPayment = annuityPayment(amount, monthlyRate, months);
+        let diffPrincipal = amount / months;
+        let firstPayment = 0;
+        let lastPayment = 0;
+        let actualMonths = 0;
+
+        for (let i = 1; i <= months && remainingDebt > 0.01; i++) {
+            actualMonths = i;
+            const interest = remainingDebt * monthlyRate;
+
+            let principal = 0;
+            let payment = 0;
+
+            if (isAnnuity) {
+                payment = Math.min(activeMonthlyPayment, remainingDebt + interest);
+                principal = payment - interest;
+            } else {
+                principal = Math.min(diffPrincipal, remainingDebt);
+                payment = principal + interest;
+            }
+
+            remainingDebt -= principal;
+
+            let extraApplied = 0;
+            if (extraAmount > 0 && i === extraMonth && remainingDebt > 0.01) {
+                extraApplied = Math.min(extraAmount, remainingDebt);
+                remainingDebt -= extraApplied;
+                payment += extraApplied;
+
+                const remMonths = months - i;
+                if (remMonths > 0) {
+                    if (isAnnuity && extraMode === 'payment') {
+                        activeMonthlyPayment = annuityPayment(remainingDebt, monthlyRate, remMonths);
+                    } else if (!isAnnuity && extraMode === 'payment') {
+                        diffPrincipal = remainingDebt / remMonths;
+                    }
+                }
+            }
+
+            totalPayment += payment;
+            if (i === 1) firstPayment = payment;
+            lastPayment = payment;
+
+            scheduleRows += `
+                <tr>
+                    <td>${i}</td>
+                    <td>${Math.max(0, Math.round(remainingDebt)).toLocaleString()}</td>
+                    <td>${Math.round(principal + extraApplied).toLocaleString()}</td>
+                    <td>${Math.round(interest).toLocaleString()}</td>
+                    <td>${Math.round(payment).toLocaleString()}</td>
+                </tr>
+            `;
+        }
+
+        const overpayment = totalPayment - amount;
+        const savedMonths = Math.max(0, months - actualMonths);
+
+        let resultsHtml = '';
+        if (isAnnuity) {
+            resultsHtml = `
+                <p style="margin: 0;">Ежемесячный платеж:</p>
+                <p class="result-value">${Math.round(activeMonthlyPayment).toLocaleString()} ₽</p>
+                <p style="margin: 12px 0 4px 0;">Переплата: <b>${Math.round(overpayment).toLocaleString()} ₽</b></p>
+                <p style="margin: 0;">Всего к выплате: <b>${Math.round(totalPayment).toLocaleString()} ₽</b></p>
+            `;
+        } else {
+            resultsHtml = `
+                <p style="margin: 0;">Платеж:</p>
+                <p class="result-value">от ${Math.round(firstPayment).toLocaleString()} ₽</p>
+                <p style="margin: 0 0 12px 0;">до ${Math.round(lastPayment).toLocaleString()} ₽</p>
+                <p style="margin: 0 0 4px 0;">Переплата: <b>${Math.round(overpayment).toLocaleString()} ₽</b></p>
+                <p style="margin: 0;">Всего к выплате: <b>${Math.round(totalPayment).toLocaleString()} ₽</b></p>
+            `;
+        }
+
+        if (extraAmount > 0 && savedMonths > 0) {
+            resultsHtml += `<p class="meta-note">Срок сокращён на ${savedMonths} мес. (итого ${actualMonths} мес.)</p>`;
+        }
+
+        document.getElementById('results').innerHTML = resultsHtml;
+        document.getElementById('results').style.display = 'block';
+
+        document.getElementById('schedule-table').querySelector('tbody').innerHTML = scheduleRows;
+        document.getElementById('schedule-section').style.display = 'block';
+
+        if (recordHistory) {
+            saveToHistory({
+                amount,
+                term: rawTerm,
+                unit: termUnit,
+                rate: annualRate * 100,
+                type: isAnnuity ? 'Аннуитетный' : 'Дифференцированный',
+                extraAmount,
+                extraMonth,
+                extraMode,
+                total: Math.round(totalPayment)
+            });
+        }
+    }
+
+    function isSameEntry(a, b) {
+        return (
+            a.amount === b.amount &&
+            a.term === b.term &&
+            a.unit === b.unit &&
+            a.rate === b.rate &&
+            a.type === b.type &&
+            a.extraAmount === b.extraAmount &&
+            a.extraMonth === b.extraMonth &&
+            a.extraMode === b.extraMode
+        );
+    }
+
+    function saveToHistory(entry) {
+        history = history.filter(item => !isSameEntry(item, entry));
+        history.unshift(entry);
+        if (history.length > 5) history.pop();
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+        renderHistory();
+    }
+
+    function clearHistory() {
+        history = [];
+        localStorage.removeItem(HISTORY_KEY);
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('history-list');
+        list.innerHTML = '';
+
+        if (!history.length) {
+            document.getElementById('history-section').style.display = 'none';
+            return;
+        }
+
+        history.forEach(item => {
+            const unitText = item.unit === 'months' ? 'мес.' : 'л.';
+            const extraText = item.extraAmount > 0
+                ? ` · досрочно ${formatGrouped(item.extraAmount)} ₽ (${item.extraMonth} мес.)`
+                : '';
+
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.innerHTML = `
+                <b>${formatGrouped(item.amount)} ₽</b>, ${item.term} ${unitText}, ${item.rate}% (${item.type})${extraText}<br>
+                Итог: ${item.total.toLocaleString()} ₽
+            `;
+            div.onclick = () => {
+                amountInput.value = formatGrouped(item.amount);
+                setTermUnit(item.unit);
+                document.getElementById('term').value = item.term;
+                document.getElementById('rate').value = item.rate;
+                document.getElementById('annuity').checked = item.type === 'Аннуитетный';
+                document.getElementById('diff').checked = item.type !== 'Аннуитетный';
+                extraInput.value = item.extraAmount ? formatGrouped(item.extraAmount) : '0';
+                document.getElementById('extra-month').value = item.extraMonth || 6;
+                document.getElementById('extra-mode').value = item.extraMode || 'term';
+                calculate(false);
+            };
+            list.appendChild(div);
+        });
+
+        document.getElementById('history-section').style.display = 'block';
+    }
+
+    if (history.length) {
+        renderHistory();
+    }
+    </script>
+</body>
+</html>
