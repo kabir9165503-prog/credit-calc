@@ -1,6 +1,6 @@
 {
   "name": "Кредитный калькулятор",
-  "short_name": "Кредит",
+  "short_name": "Калькулятор",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f5f7fa",
